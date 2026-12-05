@@ -112,6 +112,81 @@ Push your work to a public GitHub repository, then use the submit link in your i
 repository link and the video link before the deadline.
 
 ## Your notes
+## Your notes
 
-_Replace this with: how to run your assistant, what was hard and how you solved it, what you would improve with more
-time, and how you used AI tools._
+### 1. How to run my assistant
+
+**Prerequisites:** Python 3.10 or newer and Git.
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/shravani1206/AZ4C-CAMPUS-L4-hr-assistant.git
+   cd AZ4C-CAMPUS-L4-hr-assistant
+   ```
+
+2. Create and activate a virtual environment:
+   ```bash
+   python -m venv venv
+   ```
+   For Git Bash on Windows:
+   ```bash
+   source venv/Scripts/activate
+   ```
+
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Generate your handbook using the email address associated with your assignment invitation:
+   ```bash
+   python data/generate.py --me YOUR_INVITATION_EMAIL
+   ```
+
+5. Configure the LLM through the environment variables supported by `assistant/llm.py`. The project supports OpenAI-compatible endpoints. I used Gemini 2.5 Flash for local testing.
+
+   Example for Git Bash:
+   ```bash
+   export LLM_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai"
+   export LLM_MODEL="gemini-2.5-flash"
+   export LLM_API_KEY="YOUR_API_KEY"
+   ```
+
+6. Run the tests:
+   ```bash
+   pytest -q
+   ```
+
+7. Use the assistant:
+   ```python
+   from assistant import answer
+
+   result = answer("How many earned leave days can employees carry forward?")
+   print(result)
+   ```
+
+   The function returns an answer and its corresponding handbook section. If the information is unsupported, it returns a refusal with `section` set to `None`.
+
+### 2. What was difficult and how I solved it
+
+One of the main challenges was retrieving the correct handbook section when a question was phrased differently from the actual section heading. For example, users might ask about unused leave when resigning instead of directly asking about earned leave carry-forward.
+
+I addressed this using heading-based section extraction, keyword matching, synonym expansion and weighted scoring. Section titles receive higher importance during retrieval.
+
+Another challenge was avoiding outdated or unsupported information. I excluded the superseded policies appendix from retrieval and instructed the LLM to answer only using the retrieved handbook context. I also added section validation, response-format validation and a refusal mechanism for unsupported questions.
+
+I tested the assistant with differently phrased questions, unsupported questions and multi-part questions. The complete test suite passed all 28 tests on my generated handbook.
+
+### 3. What I would improve with more time
+
+- Implement and compare BM25 keyword retrieval, vector-based semantic retrieval and hybrid retrieval.
+- Improve synonym expansion and semantic matching for differently phrased questions.
+- Strengthen evidence validation to reduce unsupported answers.
+- Add more edge cases involving tables, exceptions and multi-part questions.
+- Improve handling of ambiguous questions and make responses more consistent.
+
+### 4. How I used AI tools
+
+I used ChatGPT as a learning and development assistant to understand Python concepts, plan the retrieval approach, review code, debug errors, improve prompts and prepare test cases and documentation.
+
+I reviewed the suggested code, worked through the implementation step by step and ran the tests to identify and fix issues. I also used the test results to evaluate the assistant's behavior. I can explain the main components, retrieval process and design decisions in the project demonstration.
